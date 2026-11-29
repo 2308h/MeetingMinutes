@@ -1,8 +1,12 @@
 # Meeting Minutes – Setup on Windows (command line)
 
 You only need **Git** and **Docker Desktop**. PHP, MySQL and Node all run inside Docker.
-Type every command in **Command Prompt** (`cmd`), not PowerShell, one line at a time.
-Wait for each command to finish before you type the next one.
+Type the commands one line at a time, and wait for each one to finish before you type the next.
+
+> **Command Prompt or PowerShell?** If the line where you type starts with `PS` (for example `PS C:\Users\you>`),
+> you are in **PowerShell**. That's fine: almost every command is the same. Only the `docker run ... composer install`
+> command is different, and both versions are shown below.
+> (Or type `cmd` and press Enter to switch to Command Prompt.)
 
 ---
 
@@ -43,8 +47,16 @@ copy .env.example .env
 
 ## 3. Install the PHP packages (inside Docker)
 
+Command Prompt:
+
 ```bat
 docker run --rm -v "%cd%:/app" -w /app composer:latest composer install --no-interaction --ignore-platform-reqs
+```
+
+PowerShell (line starts with `PS`):
+
+```powershell
+docker run --rm -v "${PWD}:/app" -w /app composer:latest composer install --no-interaction --ignore-platform-reqs
 ```
 
 This takes a few minutes. When it finishes, you will have a `vendor` folder.
@@ -108,6 +120,8 @@ cd %USERPROFILE%\MeetingMinutes
 
 ### Update to the latest version
 
+(In PowerShell, use the PowerShell version of the `composer install` line from step 3.)
+
 ```bat
 git pull
 docker run --rm -v "%cd%:/app" -w /app composer:latest composer install --no-interaction --ignore-platform-reqs
@@ -120,10 +134,14 @@ docker compose exec -u sail laravel.test node node_modules/vite/bin/vite.js buil
 ### Uninstall
 
 ```bat
-cd %USERPROFILE%\MeetingMinutes
+cd ~\MeetingMinutes
 docker compose down -v
-cd %USERPROFILE%
-rmdir /s /q MeetingMinutes
+cd ~
+```
+
+Then delete the `MeetingMinutes` folder in File Explorer.
+
+```bat
 ```
 
 ---
@@ -135,6 +153,7 @@ rmdir /s /q MeetingMinutes
 | `error during connect` / `docker daemon is not running` | Open Docker Desktop and wait for **Engine running**. |
 | `Bind for 0.0.0.0:8080 failed: port is already allocated` | Another program is using port 8080. Open `.env` in Notepad and change it to `APP_PORT=8081` and `APP_URL=http://localhost:8081`. Then run `docker compose up -d` and open http://localhost:8081 |
 | Same error for port `33061` or `51730` | Change `FORWARD_DB_PORT` or `VITE_PORT` in `.env` to any free number, then run `docker compose up -d`. |
+| `"%cd%" includes invalid characters for a local volume name` | You are in PowerShell. Use the PowerShell version of the step 3 command (`${PWD}` instead of `%cd%`). |
 | `The "WWWGROUP" variable is not set` | The `.env` file is missing. Repeat step 2. |
 | `vendor/laravel/sail/runtimes/8.5` not found | Step 3 didn't finish. Run it again. |
 | `Vite manifest not found` on the page | Run the two commands in step 6. |
